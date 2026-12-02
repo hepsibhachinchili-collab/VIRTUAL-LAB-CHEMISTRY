@@ -1,0 +1,50 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #eaf4f4;
+    color: #183b4e;
+}
+
+header {
+    background-color: #075e54;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+.lab-container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.equipment {
+    width: 25%;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.equipment button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    background-color: #d8f3dc;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.workspace {
+    flex: 1;
+    min-height: 400px;
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px dashed #75a99c;
+}
