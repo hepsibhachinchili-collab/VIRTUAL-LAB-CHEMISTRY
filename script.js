@@ -10,7 +10,9 @@ function addEquipment(name) {
             selectedSolution
         );
 
-        if (!equipmentId) {
+        if (equipmentId) {
+            addRemoveButton(equipmentId, name);
+        } else {
             alert("Unable to add equipment. Please try again.");
         }
 
@@ -19,11 +21,34 @@ function addEquipment(name) {
     }
 }
 
+// Create a remove button for each equipment item
+function addRemoveButton(id, name) {
+
+    const labArea = document.getElementById("lab-area");
+
+    const item = document.createElement("div");
+    item.className = "lab-equipment";
+    item.id = "item-" + id;
+
+    const nameText = document.createElement("p");
+    nameText.textContent = name;
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Remove from table";
+
+    removeButton.onclick = function () {
+        removeEquipment(id);
+    };
+
+    item.appendChild(nameText);
+    item.appendChild(removeButton);
+
+    labArea.appendChild(item);
+}
+
 // Select a chemical solution
 function selectSolution(solution) {
-
     selectedSolution = solution;
-
     alert(solution + " selected. Now choose your equipment.");
 }
 
@@ -31,7 +56,13 @@ function selectSolution(solution) {
 function removeEquipment(id) {
 
     if (typeof window.remove3DEquipment === "function") {
-        window.remove3DEquipment(id);
-    }
 
+        window.remove3DEquipment(id);
+
+        const item = document.getElementById("item-" + id);
+
+        if (item) {
+            item.remove();
+        }
+    }
 }
