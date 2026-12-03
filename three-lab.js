@@ -161,3 +161,197 @@ window.addEventListener('resize', () => {
 
     renderer.setSize(width, height);
 });
+let equipmentCounter = 0;
+const placedEquipment = new Map();
+
+const benchTopY = 2.125;
+const benchZ = -2;
+
+function makeGlassMaterial() {
+    return new THREE.MeshPhysicalMaterial({
+        color: 0xeafaff,
+        transparent: true,
+        opacity: 0.32,
+        roughness: 0.08,
+        transmission: 0.15,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    });
+}
+
+function add3DEquipment(name, solution = null) {
+
+    const id = "equipment-" + (++equipmentCounter);
+    const group = new THREE.Group();
+
+    const glass = makeGlassMaterial();
+
+    let height = 0.9;
+
+    // Beaker
+    if (name === "Beaker") {
+
+        const body = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.38, 0.9, 32, 1, true),
+            glass
+        );
+
+        body.position.y = 0.45;
+        group.add(body);
+
+        const bottom = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.38, 0.38, 0.025, 32),
+            glass
+        );
+
+        bottom.position.y = 0.012;
+        group.add(bottom);
+
+        const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.45, 0.018, 8, 32),
+            glass
+        );
+
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.9;
+        group.add(rim);
+    }
+
+    // Test Tube
+    else if (name === "Test Tube") {
+
+        height = 0.9;
+
+        const body = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.16, 0.16, 0.72, 24, 1, true),
+            glass
+        );
+
+        body.position.y = 0.54;
+        group.add(body);
+
+        const bottom = new THREE.Mesh(
+            new THREE.SphereGeometry(
+                0.16, 24, 16, 0, Math.PI * 2,
+                Math.PI / 2, Math.PI
+            ),
+            glass
+        );
+
+        bottom.position.y = 0.18;
+        group.add(bottom);
+
+        const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.16, 0.012, 8, 24),
+            glass
+        );
+
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.9;
+        group.add(rim);
+    }
+
+    // Erlenmeyer Flask
+    else if (name === "Flask") {
+
+        height = 1.0;
+
+        const points = [
+            new THREE.Vector2(0.02, 0),
+            new THREE.Vector2(0.32, 0.04),
+            new THREE.Vector2(0.43, 0.18),
+            new THREE.Vector2(0.30, 0.45),
+            new THREE.Vector2(0.14, 0.68),
+            new THREE.Vector2(0.14, 1.0)
+        ];
+
+        const body = new THREE.Mesh(
+            new THREE.LatheGeometry(points, 32),
+            glass
+        );
+
+        group.add(body);
+
+        const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(0.14, 0.015, 8, 24),
+            glass
+        );
+
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 1.0;
+        group.add(rim);
+    }
+
+    else {
+        console.warn("Unknown equipment:", name);
+        return null;
+    }
+
+    // Add a simple coloured liquid layer if a solution is selected
+    if (solution) {
+
+        const liquidColor =
+            solution === "Methylene Blue" ? 0x1769d2 : 0xb8e8f5;
+
+        const liquid = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.30, 0.30, 0.16, 32),
+            new THREE.MeshPhysicalMaterial({
+                color: liquidColor,
+                transparent: true,
+                opacity: 0.8,
+                roughness: 0.2
+            })
+        );
+
+        liquid.position.y = 0.17;
+        group.add(liquid);
+    }
+
+    // Position equipment on the central bench
+    const slot = placedEquipment.size;
+    group.position.set(-3.8 + (slot % 7) * 1.2, benchTopY, benchZ);
+
+    group.userData.id = id;
+    group.userData.name = name;
+    group.userData.solution = solution;
+
+    group.traverse(object => {
+        if (object.isMesh) {
+            object.castShadow = true;
+            object.receiveShadow = true;
+        }
+    });
+
+    scene.add(group);
+    placedEquipment.set(id, group);
+
+    return id;
+}
+
+// Remove equipment from the 3D scene
+function remove3DEquipment(id) {
+
+    const group = placedEquipment.get(id);
+
+    if (!group) return;
+
+    scene.remove(group);
+
+    group.traverse(object => {
+        if (object.isMesh) {
+            object.geometry.dispose();
+
+            if (Array.isArray(object.material)) {
+                object.material.forEach(material => material.dispose());
+            } else {
+                object.material.dispose();
+            }
+        }
+    });
+
+    placedEquipment.delete(id);
+}
+
+// Make these functions accessible to script.js
+window.add3DEquipment = add3DEquipment;
+window.remove3DEquipment = remove3DEquipment;
