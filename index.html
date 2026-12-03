@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Virtual Chemistry Lab</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -22,22 +20,27 @@
             <h2>Laboratory Equipment</h2>
 
             <button onclick="addEquipment('Beaker')">Beaker</button>
-
-             <button onclick="addEquipment('Test Tube')">Test Tube</button>
-
+            <button onclick="addEquipment('Test Tube')">Test Tube</button>
             <button onclick="addEquipment('Flask')">Flask</button>
+
+            <h2>Solutions</h2>
+            <button onclick="selectSolution('Methylene Blue')">
+                Methylene Blue
+            </button>
+            <button onclick="selectSolution('Distilled Water')">
+                Distilled Water
+            </button>
         </section>
 
         <section class="workspace">
             <h2>Experiment Workspace</h2>
-
             <p>Your laboratory table is ready!</p>
+            <div id="lab-area"></div>
         </section>
 
     </main>
 
     <script src="script.js"></script>
-
 </body>
 </html>
-  
+             
