@@ -24,23 +24,31 @@
             <button onclick="addEquipment('Flask')">Flask</button>
 
             <h2>Solutions</h2>
+
             <button onclick="selectSolution('Methylene Blue')">
                 Methylene Blue
             </button>
+
             <button onclick="selectSolution('Distilled Water')">
                 Distilled Water
             </button>
         </section>
 
         <section class="workspace">
+            <h2>3D Chemistry Laboratory</h2>
+
+            <div id="three-lab"></div>
+
             <h2>Experiment Workspace</h2>
             <p>Your laboratory table is ready!</p>
+
             <div id="lab-area"></div>
         </section>
 
     </main>
 
+    <script type="module" src="three-lab.js"></script>
     <script src="script.js"></script>
+
 </body>
 </html>
-             
