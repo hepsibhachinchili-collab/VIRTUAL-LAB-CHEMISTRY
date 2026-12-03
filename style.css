@@ -1,50 +1,33 @@
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #eaf4f4;
-    color: #183b4e;
-}
-
-header {
-    background-color: #075e54;
-    color: white;
-    text-align: center;
-    padding: 25px;
-}
-
-header h1 {
-    margin: 0;
-}
-
-.lab-container {
+#lab-area {
     display: flex;
+    flex-wrap: wrap;
     gap: 20px;
-    padding: 20px;
+    margin-top: 25px;
+    align-items: flex-start;
 }
 
-.equipment {
-    width: 25%;
-    background-color: white;
-    padding: 20px;
+.lab-equipment {
+    background: #f0f9f7;
+    border: 1px solid #b7d8cf;
     border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    min-width: 110px;
 }
 
-.equipment button {
+.lab-equipment svg {
     display: block;
-    width: 100%;
-    margin: 10px 0;
-    padding: 12px;
-    background-color: #d8f3dc;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+    margin: auto;
 }
 
-.workspace {
-    flex: 1;
-    min-height: 400px;
-    background-color: white;
-    padding: 20px;
-    border-radius: 12px;
-    border: 2px dashed #75a99c;
+.lab-equipment p {
+    font-weight: bold;
+}
+
+.lab-equipment button {
+    background: #f8d7da;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
 }
