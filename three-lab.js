@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-// ======================================
-// 1. LABORATORY CONTAINER
-// ======================================
+// ============================================================
+// VIRTUAL CHEMISTRY LAB - COMPLETE THREE.JS SCENE
+// ============================================================
 
 const container = document.getElementById('three-lab');
 
@@ -10,783 +10,749 @@ if (!container) {
     throw new Error('3D laboratory container not found.');
 }
 
-// Give the 3D area a visible height.
-container.style.width = '100%';
-container.style.height = '550px';
-container.style.minHeight = '400px';
-container.style.overflow = 'hidden';
-container.style.background = '#b9d4e5';
-
-// ======================================
-// 2. SCENE
-// ======================================
-
 const scene = new THREE.Scene();
-
-scene.background = new THREE.Color(0xb9d4e5);
-scene.fog = new THREE.Fog(0xb9d4e5, 25, 60);
-
-// ======================================
-// 3. CAMERA
-// ======================================
+scene.background = new THREE.Color(0xb9d3df);
+scene.fog = new THREE.Fog(0xb9d3df, 28, 65);
 
 const camera = new THREE.PerspectiveCamera(
-    55,
+    60,
     container.clientWidth / container.clientHeight,
     0.1,
-    100
+    1000
 );
 
-camera.position.set(10, 8, 13);
-camera.lookAt(0, 1.5, 0);
-
-// ======================================
-// 4. RENDERER
-// ======================================
+camera.position.set(0, 5.5, 17);
+camera.lookAt(0, 3, -2);
 
 const renderer = new THREE.WebGLRenderer({
-    antialias: true
+    antialias: true,
+    alpha: false
 });
 
+renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-);
-
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+container.innerHTML = '';
 container.appendChild(renderer.domElement);
 
-// ======================================
-// 5. LIGHTING
-// ======================================
+// ============================================================
+// LIGHTING
+// ============================================================
 
-const ambientLight = new THREE.AmbientLight(
-    0xffffff,
-    1.5
-);
-
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.7);
 scene.add(ambientLight);
 
-const mainLight = new THREE.DirectionalLight(
-    0xffffff,
-    2
-);
-
+const mainLight = new THREE.DirectionalLight(0xffffff, 2.2);
 mainLight.position.set(5, 12, 8);
 mainLight.castShadow = true;
-
 scene.add(mainLight);
 
-const backLight = new THREE.PointLight(
-    0xffffff,
-    80,
-    30
-);
-
-backLight.position.set(-5, 7, -4);
+const backLight = new THREE.PointLight(0xd9efff, 45, 35);
+backLight.position.set(-8, 7, -8);
 scene.add(backLight);
 
-// ======================================
-// 6. MATERIALS
-// ======================================
+// ============================================================
+// MATERIALS
+// ============================================================
 
 const floorMaterial = new THREE.MeshStandardMaterial({
-    color: 0xc7cbd0,
-    roughness: 0.8
+    color: 0xcbd3d7,
+    roughness: 0.85
 });
 
 const wallMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe8edf0,
+    color: 0xe7edf0,
     roughness: 0.9
 });
 
 const tableMaterial = new THREE.MeshStandardMaterial({
-    color: 0x79543a,
-    roughness: 0.7
+    color: 0x725b48,
+    roughness: 0.65
 });
 
 const metalMaterial = new THREE.MeshStandardMaterial({
-    color: 0x777f88,
+    color: 0x777f86,
     metalness: 0.65,
     roughness: 0.35
 });
 
-const shelfMaterial = new THREE.MeshStandardMaterial({
-    color: 0x60452f,
+const equipmentGlass = new THREE.MeshPhysicalMaterial({
+    color: 0xdff7ff,
+    transparent: true,
+    opacity: 0.3,
+    roughness: 0.08,
+    metalness: 0,
+    transmission: 0.35,
+    thickness: 0.2,
+    side: THREE.DoubleSide
+});
+
+const whiteMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf5f5f0,
     roughness: 0.8
 });
 
-// ======================================
-// 7. HELPER FUNCTION
-// ======================================
+// ============================================================
+// HELPER FUNCTION
+// ============================================================
 
-function createBox(
+function addBox(
     width,
     height,
     depth,
-    material,
     x,
     y,
-    z
+    z,
+    material,
+    castShadow = true,
+    receiveShadow = true
 ) {
-    const geometry = new THREE.BoxGeometry(
-        width,
-        height,
-        depth
-    );
-
-    const mesh = new THREE.Mesh(
-        geometry,
-        material
-    );
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    const mesh = new THREE.Mesh(geometry, material);
 
     mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.castShadow = castShadow;
+    mesh.receiveShadow = receiveShadow;
 
     scene.add(mesh);
-
     return mesh;
 }
 
-// ======================================
-// 8. LABORATORY FLOOR
-// ======================================
+// ============================================================
+// LABORATORY ROOM
+// ============================================================
 
-createBox(
-    24, 0.2, 24,
-    floorMaterial,
-    0, -0.1, 0
-);
-
-// ======================================
-// 9. LABORATORY WALLS
-// ======================================
+// Floor
+addBox(30, 0.3, 34, 0, -0.15, -3, floorMaterial);
 
 // Back wall
-createBox(
-    24, 8, 0.3,
-    wallMaterial,
-    0, 4, -12
-);
+addBox(30, 12, 0.35, 0, 6, -20, wallMaterial);
 
 // Left wall
-createBox(
-    0.3, 8, 24,
-    wallMaterial,
-    -12, 4, 0
-);
+addBox(0.35, 12, 34, -15, 6, -3, wallMaterial);
 
 // Right wall
-createBox(
-    0.3, 8, 24,
-    wallMaterial,
-    12, 4, 0
-);
+addBox(0.35, 12, 34, 15, 6, -3, wallMaterial);
 
-// ======================================
-// 10. WINDOWS
-// ======================================
+// Ceiling
+addBox(30, 0.3, 34, 0, 12, -3, whiteMaterial, false, false);
 
-const glassMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8dc9e8,
+// ============================================================
+// WINDOWS
+// ============================================================
+
+const windowGlass = new THREE.MeshStandardMaterial({
+    color: 0x9bd7ef,
     transparent: true,
     opacity: 0.55,
-    roughness: 0.2
+    roughness: 0.15
 });
 
-const windowFrameMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.6
-});
-
-function createWindow(x, y, z) {
-    createBox(
-        3, 2.5, 0.12,
-        glassMaterial,
-        x, y, z
+function createWindow(x, y, z, width, height) {
+    addBox(
+        width,
+        height,
+        0.12,
+        x,
+        y,
+        z,
+        windowGlass,
+        false,
+        false
     );
 
-    // Window frame
-    createBox(
-        0.12, 2.7, 0.2,
-        windowFrameMaterial,
-        x - 1.5, y, z
-    );
+    const frameMaterial = metalMaterial;
 
-    createBox(
-        0.12, 2.7, 0.2,
-        windowFrameMaterial,
-        x + 1.5, y, z
-    );
+    addBox(width + 0.15, 0.12, 0.18, x, y + height / 2, z, frameMaterial);
+    addBox(width + 0.15, 0.12, 0.18, x, y - height / 2, z, frameMaterial);
+    addBox(0.12, height, 0.18, x - width / 2, y, z, frameMaterial);
+    addBox(0.12, height, 0.18, x + width / 2, y, z, frameMaterial);
 
-    createBox(
-        3.1, 0.12, 0.2,
-        windowFrameMaterial,
-        x, y + 1.3, z
-    );
-
-    createBox(
-        3.1, 0.12, 0.2,
-        windowFrameMaterial,
-        x, y - 1.3, z
-    );
-
-    createBox(
-        0.08, 2.5, 0.2,
-        windowFrameMaterial,
-        x, y, z
-    );
+    addBox(0.07, height, 0.2, x, y, z, frameMaterial, false, false);
 }
 
-createWindow(-5, 4.5, -11.78);
-createWindow(1, 4.5, -11.78);
+createWindow(-8, 7, -19.75, 4, 3.5);
+createWindow(0, 7, -19.75, 4, 3.5);
+createWindow(8, 7, -19.75, 4, 3.5);
 
-// ======================================
-// 11. LABORATORY TABLES
-// ======================================
+// ============================================================
+// LABORATORY TABLES
+// ============================================================
 
-function createLabTable(x, z) {
+function createLabTable(x, z, width = 7) {
+    const topY = 2.2;
 
-    // Tabletop
-    createBox(
-        6, 0.25, 2,
-        tableMaterial,
-        x, 1.2, z
+    addBox(
+        width,
+        0.25,
+        2.2,
+        x,
+        topY,
+        z,
+        tableMaterial
     );
 
-    // Four legs
     const legPositions = [
-        [-2.7, -0.8],
-        [2.7, -0.8],
-        [-2.7, 0.8],
-        [2.7, 0.8]
+        [-width / 2 + 0.2, -0.8],
+        [width / 2 - 0.2, -0.8],
+        [-width / 2 + 0.2, 0.8],
+        [width / 2 - 0.2, 0.8]
     ];
 
-    legPositions.forEach(position => {
-
-        createBox(
-            0.2, 1.2, 0.2,
-            metalMaterial,
-            x + position[0],
-            0.6,
-            z + position[1]
+    legPositions.forEach(([dx, dz]) => {
+        addBox(
+            0.18,
+            2.1,
+            0.18,
+            x + dx,
+            1.05,
+            z + dz,
+            metalMaterial
         );
-
-    });
-}
-
-// Main central table
-createLabTable(0, 0);
-
-// Left-side table
-createLabTable(-6, -5);
-
-// Right-side table
-createLabTable(6, -5);
-
-// ======================================
-// 12. WALL SHELVES
-// ======================================
-
-function createShelf(x, y, z) {
-
-    // Shelf board
-    createBox(
-        8, 0.2, 1,
-        shelfMaterial,
-        x, y, z
-    );
-
-    // Shelf supports
-    createBox(
-        0.2, 0.8, 0.2,
-        metalMaterial,
-        x - 3.5, y - 0.5, z
-    );
-
-    createBox(
-        0.2, 0.8, 0.2,
-        metalMaterial,
-        x + 3.5, y - 0.5, z
-    );
-}
-
-createShelf(0, 3.2, -9.5);
-createShelf(0, 5.2, -9.5);
-
-// ======================================
-// 13. DECORATIVE REAGENT BOTTLES
-// ======================================
-
-const bottleColors = [
-    0x2b83c5,
-    0x45a36b,
-    0xd9b84c,
-    0x9b69c5,
-    0xd66b55,
-    0x4ca9b5
-];
-
-function createBottle(x, y, z, color) {
-
-    const bottleMaterial = new THREE.MeshStandardMaterial({
-        color: color,
-        roughness: 0.3,
-        metalness: 0.05
     });
 
-    const bottleGeometry = new THREE.CylinderGeometry(
-        0.22, 0.25, 0.75, 24
-    );
-
-    const bottle = new THREE.Mesh(
-        bottleGeometry,
-        bottleMaterial
-    );
-
-    bottle.position.set(x, y + 0.38, z);
-    bottle.castShadow = true;
-
-    scene.add(bottle);
-
-    // Bottle neck
-    const neckGeometry = new THREE.CylinderGeometry(
-        0.09, 0.12, 0.22, 20
-    );
-
-    const neck = new THREE.Mesh(
-        neckGeometry,
-        bottleMaterial
-    );
-
-    neck.position.set(x, y + 0.85, z);
-    scene.add(neck);
-
-    // Bottle cap
-    const capGeometry = new THREE.CylinderGeometry(
-        0.11, 0.11, 0.12, 20
-    );
-
-    const cap = new THREE.Mesh(
-        capGeometry,
+    addBox(
+        width - 0.4,
+        0.12,
+        1.8,
+        x,
+        0.55,
+        z,
         metalMaterial
     );
-
-    cap.position.set(x, y + 1.02, z);
-    scene.add(cap);
 }
 
-// Bottles on the upper shelves
-for (let i = 0; i < 6; i++) {
+createLabTable(-7, 2, 7);
+createLabTable(0, -3, 7);
+createLabTable(7, 2, 7);
 
-    createBottle(
-        -3.2 + i * 1.25,
-        3.3,
-        -9.5,
-        bottleColors[i]
+// ============================================================
+// WALL SHELVES
+// ============================================================
+
+function createWallShelf(x, y, z, width = 5) {
+    addBox(
+        width,
+        0.18,
+        0.8,
+        x,
+        y,
+        z,
+        tableMaterial
     );
 
-    createBottle(
-        -3.2 + i * 1.25,
-        5.3,
-        -9.5,
-        bottleColors[(i + 2) % bottleColors.length]
+    addBox(
+        width,
+        0.12,
+        0.12,
+        x,
+        y - 0.18,
+        z - 0.32,
+        metalMaterial
     );
 }
-// ======================================
-// 13A. INTERACTIVE CHEMICAL CUPBOARD
-// ======================================
 
-// Each entry represents an educational simulation reagent.
-// The detailed chemical information will be added in script.js.
+createWallShelf(-8, 4.2, -18.9, 5);
+createWallShelf(-8, 6.2, -18.9, 5);
+createWallShelf(0, 4.2, -18.9, 5);
+createWallShelf(0, 6.2, -18.9, 5);
+// ============================================================
+// CHEMICAL LIBRARY - 45 CHEMICALS
+// ============================================================
 
 const chemicalCategories = [
     {
-        name: "ACIDS",
-        color: 0xd96b5f,
+        name: 'ACIDS',
+        color: 0xe57373,
         chemicals: [
-            ["Hydrochloric Acid", "HCl"],
-            ["Sulfuric Acid", "H2SO4"],
-            ["Nitric Acid", "HNO3"],
-            ["Acetic Acid", "CH3COOH"],
-            ["Citric Acid", "C6H8O7"],
-            ["Phosphoric Acid", "H3PO4"],
-            ["Oxalic Acid", "H2C2O4"],
-            ["Boric Acid", "H3BO3"]
+            { name: 'Hydrochloric Acid', formula: 'HCl' },
+            { name: 'Sulfuric Acid', formula: 'H2SO4' },
+            { name: 'Nitric Acid', formula: 'HNO3' },
+            { name: 'Acetic Acid', formula: 'CH3COOH' },
+            { name: 'Citric Acid', formula: 'C6H8O7' },
+            { name: 'Phosphoric Acid', formula: 'H3PO4' },
+            { name: 'Oxalic Acid', formula: 'H2C2O4' },
+            { name: 'Boric Acid', formula: 'H3BO3' }
         ]
     },
     {
-        name: "BASES",
-        color: 0x5598d5,
+        name: 'BASES',
+        color: 0x64b5f6,
         chemicals: [
-            ["Sodium Hydroxide", "NaOH"],
-            ["Potassium Hydroxide", "KOH"],
-            ["Calcium Hydroxide", "Ca(OH)2"],
-            ["Ammonia Solution", "NH3(aq)"]
+            { name: 'Sodium Hydroxide', formula: 'NaOH' },
+            { name: 'Potassium Hydroxide', formula: 'KOH' },
+            { name: 'Calcium Hydroxide', formula: 'Ca(OH)2' },
+            { name: 'Ammonia Solution', formula: 'NH3(aq)' }
         ]
     },
     {
-        name: "SALTS",
-        color: 0xd5a84b,
+        name: 'SALTS',
+        color: 0x81c784,
         chemicals: [
-            ["Sodium Chloride", "NaCl"],
-            ["Potassium Chloride", "KCl"],
-            ["Copper Sulfate Pentahydrate", "CuSO4.5H2O"],
-            ["Ferrous Sulfate Heptahydrate", "FeSO4.7H2O"],
-            ["Magnesium Sulfate Heptahydrate", "MgSO4.7H2O"],
-            ["Sodium Carbonate", "Na2CO3"],
-            ["Sodium Bicarbonate", "NaHCO3"],
-            ["Calcium Carbonate", "CaCO3"],
-            ["Potassium Permanganate", "KMnO4"],
-            ["Potassium Nitrate", "KNO3"],
-            ["Ammonium Chloride", "NH4Cl"],
-            ["Potash Alum", "KAl(SO4)2.12H2O"],
-            ["Sodium Thiosulfate Pentahydrate", "Na2S2O3.5H2O"],
-            ["Sodium Acetate", "CH3COONa"]
+            { name: 'Sodium Chloride', formula: 'NaCl' },
+            { name: 'Potassium Chloride', formula: 'KCl' },
+            { name: 'Copper Sulfate Pentahydrate', formula: 'CuSO4.5H2O' },
+            { name: 'Ferrous Sulfate Heptahydrate', formula: 'FeSO4.7H2O' },
+            { name: 'Magnesium Sulfate Heptahydrate', formula: 'MgSO4.7H2O' },
+            { name: 'Sodium Carbonate', formula: 'Na2CO3' },
+            { name: 'Sodium Bicarbonate', formula: 'NaHCO3' },
+            { name: 'Calcium Carbonate', formula: 'CaCO3' },
+            { name: 'Potassium Permanganate', formula: 'KMnO4' },
+            { name: 'Potassium Nitrate', formula: 'KNO3' },
+            { name: 'Ammonium Chloride', formula: 'NH4Cl' },
+            { name: 'Potash Alum', formula: 'KAl(SO4)2.12H2O' },
+            { name: 'Sodium Thiosulfate Pentahydrate', formula: 'Na2S2O3.5H2O' },
+            { name: 'Sodium Acetate', formula: 'CH3COONa' }
         ]
     },
     {
-        name: "INDICATORS",
-        color: 0x42a5a0,
+        name: 'INDICATORS',
+        color: 0xba68c8,
         chemicals: [
-            ["Methylene Blue", "C16H18ClN3S"],
-            ["Phenolphthalein", "C20H14O4"],
-            ["Methyl Orange", "C14H14N3NaO3S"],
-            ["Bromothymol Blue", "C27H28Br2O5S"],
-            ["Litmus", "Mixture"],
-            ["Universal Indicator", "Mixture"],
-            ["Turmeric Indicator", "Curcumin: C21H20O6"],
-            ["Red Cabbage Indicator", "Anthocyanin mixture"]
+            { name: 'Methylene Blue', formula: 'C16H18ClN3S' },
+            { name: 'Phenolphthalein', formula: 'C20H14O4' },
+            { name: 'Methyl Orange', formula: 'C14H14N3NaO3S' },
+            { name: 'Bromothymol Blue', formula: 'C27H28Br2O5S' },
+            { name: 'Litmus', formula: 'Mixture' },
+            { name: 'Universal Indicator', formula: 'Mixture' },
+            { name: 'Turmeric Indicator', formula: 'C21H20O6' },
+            { name: 'Red Cabbage Indicator', formula: 'Anthocyanin mixture' }
         ]
     },
     {
-        name: "ORGANIC COMPOUNDS",
-        color: 0x69a66b,
+        name: 'ORGANIC COMPOUNDS',
+        color: 0xffb74d,
         chemicals: [
-            ["Glucose", "C6H12O6"],
-            ["Sucrose", "C12H22O11"],
-            ["Starch", "(C6H10O5)n"],
-            ["Urea", "CO(NH2)2"],
-            ["Glycerol", "C3H8O3"],
-            ["Hydrogen Peroxide", "H2O2"]
+            { name: 'Glucose', formula: 'C6H12O6' },
+            { name: 'Sucrose', formula: 'C12H22O11' },
+            { name: 'Starch', formula: '(C6H10O5)n' },
+            { name: 'Urea', formula: 'CO(NH2)2' },
+            { name: 'Glycerol', formula: 'C3H8O3' },
+            { name: 'Hydrogen Peroxide', formula: 'H2O2' }
         ]
     },
     {
-        name: "ANALYTICAL REAGENTS",
-        color: 0x9670bc,
+        name: 'ANALYTICAL REAGENTS',
+        color: 0x4db6ac,
         chemicals: [
-            ["Silver Nitrate", "AgNO3"],
-            ["Iodine Solution", "I2 + KI"],
-            ["Sodium Phosphate", "Na3PO4"],
-            ["Phosphate Buffer", "Mixture"],
-            ["Acetate Buffer", "Mixture"]
+            { name: 'Silver Nitrate', formula: 'AgNO3' },
+            { name: 'Iodine Solution', formula: 'I2 + KI' },
+            { name: 'Sodium Phosphate', formula: 'Na3PO4' },
+            { name: 'Phosphate Buffer', formula: 'Mixture' },
+            { name: 'Acetate Buffer', formula: 'Mixture' }
         ]
     }
 ];
 
-// Store clickable chemical bottles
-const clickableChemicalBottles = [];
+// ============================================================
+// CUPBOARD STRUCTURE
+// ============================================================
 
-// Raycasting for mouse and touch selection
-const chemicalRaycaster = new THREE.Raycaster();
-const chemicalPointer = new THREE.Vector2();
+const cupboardX = 7.6;
+const cupboardZ = -10.85;
 
-// Create readable text labels
-function createCupboardLabel(text, width = 512, height = 128) {
+const cupboardMaterial = new THREE.MeshStandardMaterial({
+    color: 0x80664f,
+    roughness: 0.7
+});
 
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
+const cupboardBackMaterial = new THREE.MeshStandardMaterial({
+    color: 0x9c826b,
+    roughness: 0.8
+});
 
-    const context = canvas.getContext("2d");
+const bottleMaterials = [
+    new THREE.MeshStandardMaterial({
+        color: 0x9cdbf2,
+        roughness: 0.25
+    }),
+    new THREE.MeshStandardMaterial({
+        color: 0xa5d6a7,
+        roughness: 0.25
+    }),
+    new THREE.MeshStandardMaterial({
+        color: 0xf5d58b,
+        roughness: 0.25
+    }),
+    new THREE.MeshStandardMaterial({
+        color: 0xd1b0e8,
+        roughness: 0.25
+    }),
+    new THREE.MeshStandardMaterial({
+        color: 0xf0b7a8,
+        roughness: 0.25
+    }),
+    new THREE.MeshStandardMaterial({
+        color: 0x9dd6ce,
+        roughness: 0.25
+    })
+];
 
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, width, height);
+function createCupboard() {
+    // Back panel
+    addBox(
+        8.2,
+        7.4,
+        0.3,
+        cupboardX,
+        3.85,
+        cupboardZ - 0.45,
+        cupboardBackMaterial
+    );
 
-    context.fillStyle = "#263746";
-    context.font = "bold 34px Arial";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
+    // Side panels
+    addBox(
+        0.25,
+        7.4,
+        1.2,
+        cupboardX - 4.1,
+        3.85,
+        cupboardZ,
+        cupboardMaterial
+    );
 
-    context.fillText(text, width / 2, height / 2, width - 20);
+    addBox(
+        0.25,
+        7.4,
+        1.2,
+        cupboardX + 4.1,
+        3.85,
+        cupboardZ,
+        cupboardMaterial
+    );
+
+    // Top and bottom
+    addBox(
+        8.4,
+        0.25,
+        1.2,
+        cupboardX,
+        7.55,
+        cupboardZ,
+        cupboardMaterial
+    );
+
+    addBox(
+        8.4,
+        0.25,
+        1.2,
+        cupboardX,
+        0.15,
+        cupboardZ,
+        cupboardMaterial
+    );
+
+    // Six shelves
+    for (let i = 1; i <= 6; i++) {
+        addBox(
+            8.1,
+            0.16,
+            1.15,
+            cupboardX,
+            i * 1.05,
+            cupboardZ,
+            cupboardMaterial
+        );
+    }
+}
+
+createCupboard();
+
+// ============================================================
+// CUPBOARD CATEGORY LABELS
+// ============================================================
+
+function createTextSprite(text, options = {}) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+
+    const context = canvas.getContext('2d');
+
+    context.fillStyle = options.background || '#263746';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    context.font = options.font || 'bold 76px Arial';
+    context.fillStyle = options.color || '#ffffff';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+
+    context.fillText(text, canvas.width / 2, canvas.height / 2);
 
     const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
 
     const material = new THREE.SpriteMaterial({
         map: texture,
         transparent: true
     });
 
-    return new THREE.Sprite(material);
+    const sprite = new THREE.Sprite(material);
+    sprite.scale.set(
+        options.width || 2.6,
+        options.height || 0.55,
+        1
+    );
+
+    return sprite;
 }
 
-// Create one cupboard bottle
-function createChemicalBottle(chemical, x, y, z, color) {
-
-    const bottleGroup = new THREE.Group();
-
-    const bottleMaterial = new THREE.MeshStandardMaterial({
-        color: color,
-        roughness: 0.35,
-        metalness: 0.05
+function createCupboardLabel(text, y, color) {
+    const label = createTextSprite(text, {
+        background: '#263746',
+        color: '#ffffff',
+        font: 'bold 76px Arial',
+        width: 3.3,
+        height: 0.48
     });
 
-    // Bottle body
-    const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.17, 0.19, 0.52, 24),
-        bottleMaterial
+    label.position.set(
+        cupboardX - 2.25,
+        y,
+        cupboardZ + 0.62
     );
 
-    body.position.y = 0.32;
-    bottleGroup.add(body);
+    scene.add(label);
+}
+
+// ============================================================
+// CHEMICAL BOTTLE LABELS
+// ============================================================
+
+function createChemicalBottleLabel(chemical) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+
+    const context = canvas.getContext('2d');
+
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, 512, 256);
+
+    context.strokeStyle = '#263746';
+    context.lineWidth = 10;
+    context.strokeRect(5, 5, 502, 246);
+
+    context.fillStyle = '#182a36';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+
+    const name = chemical.name;
+    const words = name.split(' ');
+    let firstLine = '';
+    let secondLine = '';
+
+    words.forEach(word => {
+        if ((firstLine + ' ' + word).trim().length <= 19) {
+            firstLine = (firstLine + ' ' + word).trim();
+        } else {
+            secondLine = (secondLine + ' ' + word).trim();
+        }
+    });
+
+    context.font = 'bold 35px Arial';
+    context.fillText(firstLine, 256, secondLine ? 75 : 95);
+
+    if (secondLine) {
+        context.font = 'bold 30px Arial';
+        context.fillText(secondLine, 256, 115);
+    }
+
+    context.font = '26px Arial';
+    context.fillText(chemical.formula, 256, 190);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: false
+    });
+
+    const sprite = new THREE.Sprite(material);
+    sprite.scale.set(0.72, 0.36, 1);
+    sprite.position.set(0, 0.28, 0.23);
+
+    return sprite;
+}
+// ============================================================
+// CHEMICAL BOTTLES
+// ============================================================
+
+const chemicalBottleGroups = [];
+
+function createChemicalBottle(chemical, categoryIndex, chemicalIndex, total) {
+    const group = new THREE.Group();
+
+    const bodyGeometry = new THREE.CylinderGeometry(
+        0.19,
+        0.19,
+        0.62,
+        24
+    );
+
+    const bodyMaterial = bottleMaterials[categoryIndex];
+
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.position.y = 0.36;
+    body.castShadow = true;
+    body.receiveShadow = true;
+
+    group.add(body);
 
     // Bottle neck
-    const neck = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.075, 0.10, 0.14, 20),
-        bottleMaterial
+    const neckGeometry = new THREE.CylinderGeometry(
+        0.09,
+        0.13,
+        0.16,
+        20
     );
 
-    neck.position.y = 0.65;
-    bottleGroup.add(neck);
+    const neck = new THREE.Mesh(neckGeometry, bodyMaterial);
+    neck.position.y = 0.75;
+    group.add(neck);
 
     // Bottle cap
+    const capGeometry = new THREE.CylinderGeometry(
+        0.105,
+        0.105,
+        0.13,
+        20
+    );
+
+    const capMaterial = new THREE.MeshStandardMaterial({
+        color: 0x343b42,
+        roughness: 0.45
+    });
+
+    const cap = new THREE.Mesh(capGeometry, capMaterial);
+    cap.position.y = 0.89;
+    group.add(cap);
+
+    // Name and formula label
+    const label = createChemicalBottleLabel(chemical);
+    group.add(label);
+
+    // Position bottles across their shelf
+    const spacing = 7.2 / Math.max(total, 1);
+    const startX = cupboardX - ((total - 1) * spacing) / 2;
+
+    const shelfY = 1.05 + categoryIndex * 1.05;
+
+    group.position.set(
+        startX + chemicalIndex * spacing,
+        shelfY,
+        cupboardZ + 0.12
+    );
+
+    group.userData.chemical = {
+        name: chemical.name,
+        formula: chemical.formula,
+        category: chemicalCategories[categoryIndex].name
+    };
+
+    // Make every bottle part selectable
+    group.traverse(child => {
+        child.userData.chemical = group.userData.chemical;
+    });
+
+    scene.add(group);
+    chemicalBottleGroups.push(group);
+}
+
+function createChemicalLibrary() {
+    chemicalCategories.forEach((category, categoryIndex) => {
+        const shelfY = 1.05 + categoryIndex * 1.05;
+
+        createCupboardLabel(
+            category.name,
+            shelfY + 0.35,
+            category.color
+        );
+
+        category.chemicals.forEach((chemical, chemicalIndex) => {
+            createChemicalBottle(
+                chemical,
+                categoryIndex,
+                chemicalIndex,
+                category.chemicals.length
+            );
+        });
+    });
+}
+
+createChemicalLibrary();
+
+// ============================================================
+// DECORATIVE LABORATORY BOTTLES
+// ============================================================
+
+function createDecorativeBottle(x, y, z, color) {
+    const material = new THREE.MeshStandardMaterial({
+        color,
+        transparent: true,
+        opacity: 0.82,
+        roughness: 0.2
+    });
+
+    const bottle = new THREE.Group();
+
+    const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.22, 0.75, 20),
+        material
+    );
+
+    body.position.y = 0.38;
+    bottle.add(body);
+
+    const neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.13, 0.2, 16),
+        material
+    );
+
+    neck.position.y = 0.85;
+    bottle.add(neck);
+
     const cap = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.09, 0.09, 0.10, 20),
+        new THREE.CylinderGeometry(0.1, 0.1, 0.12, 16),
         metalMaterial
     );
 
-    cap.position.y = 0.77;
-    bottleGroup.add(cap);
+    cap.position.y = 1.0;
+    bottle.add(cap);
 
-    // Chemical name label
-    const label = createCupboardLabel(
-        chemical.name,
-        512,
-        128
-    );
-
-    label.position.set(0, 0.32, 0.195);
-    label.scale.set(0.34, 0.085, 1);
-
-    bottleGroup.add(label);
-
-    bottleGroup.position.set(x, y, z);
-
-    // Attach chemical information to the bottle
-    bottleGroup.userData.chemical = {
-        name: chemical.name,
-        formula: chemical.formula,
-        category: chemical.category
-    };
-
-    bottleGroup.traverse(object => {
-        if (object.isMesh || object.isSprite) {
-            object.userData.chemical = bottleGroup.userData.chemical;
-        }
-    });
-
-    bottleGroup.traverse(object => {
-        if (object.isMesh) {
-            object.castShadow = true;
-        }
-    });
-
-    scene.add(bottleGroup);
-
-    clickableChemicalBottles.push(bottleGroup);
+    bottle.position.set(x, y, z);
+    scene.add(bottle);
 }
 
-// ======================================
-// CREATE CUPBOARD STRUCTURE
-// ======================================
+createDecorativeBottle(-9.5, 2.35, 2, 0x4a90c2);
+createDecorativeBottle(-8.5, 2.35, 2, 0x70b98a);
+createDecorativeBottle(-7.5, 2.35, 2, 0xd49b58);
 
-// Cupboard is positioned against the back wall,
-// on the right side of the existing laboratory.
+createDecorativeBottle(5.5, 2.35, 2, 0x8c78c7);
+createDecorativeBottle(6.5, 2.35, 2, 0x5aafbd);
+createDecorativeBottle(7.5, 2.35, 2, 0xc87b7b);
 
-const cupboardX = 7.6;
-const cupboardZ = -10.85;
+// ============================================================
+// CHEMICAL BOTTLE SELECTION
+// ============================================================
 
-const cupboardWidth = 7.7;
-const cupboardHeight = 7.1;
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
 
-const cupboardWood = new THREE.MeshStandardMaterial({
-    color: 0x79563d,
-    roughness: 0.65
-});
-
-const cupboardBack = new THREE.MeshStandardMaterial({
-    color: 0xddd8ce,
-    roughness: 0.9
-});
-
-const cupboardShelf = new THREE.MeshStandardMaterial({
-    color: 0x765238,
-    roughness: 0.7
-});
-
-// Back panel
-createBox(
-    cupboardWidth,
-    cupboardHeight,
-    0.18,
-    cupboardBack,
-    cupboardX,
-    cupboardHeight / 2,
-    cupboardZ - 0.42
-);
-
-// Left frame
-createBox(
-    0.18,
-    cupboardHeight,
-    0.85,
-    cupboardWood,
-    cupboardX - cupboardWidth / 2,
-    cupboardHeight / 2,
-    cupboardZ
-);
-
-// Right frame
-createBox(
-    0.18,
-    cupboardHeight,
-    0.85,
-    cupboardWood,
-    cupboardX + cupboardWidth / 2,
-    cupboardHeight / 2,
-    cupboardZ
-);
-
-// Top board
-createBox(
-    cupboardWidth,
-    0.18,
-    0.85,
-    cupboardWood,
-    cupboardX,
-    cupboardHeight,
-    cupboardZ
-);
-
-// Base board
-createBox(
-    cupboardWidth,
-    0.18,
-    0.85,
-    cupboardWood,
-    cupboardX,
-    0.18,
-    cupboardZ
-);
-
-// ======================================
-// CUPBOARD SHELVES AND CHEMICALS
-// ======================================
-
-const shelfLevels = [
-    1.25,
-    2.35,
-    3.45,
-    4.55,
-    5.65,
-    6.75
-];
-
-chemicalCategories.forEach((category, categoryIndex) => {
-
-    const shelfY = shelfLevels[categoryIndex];
-
-    // Shelf board
-    createBox(
-        7.35,
-        0.12,
-        0.85,
-        cupboardShelf,
-        cupboardX,
-        shelfY,
-        cupboardZ
-    );
-
-    // Category label
-    const categoryLabel = createCupboardLabel(
-        category.name
-    );
-
-    categoryLabel.position.set(
-        cupboardX - 2.8,
-        shelfY + 0.72,
-        cupboardZ + 0.44
-    );
-
-    categoryLabel.scale.set(2.2, 0.42, 1);
-
-    scene.add(categoryLabel);
-
-    // Arrange bottles across the shelf
-    const chemicals = category.chemicals;
-
-    const maxBottles = 8;
-
-    chemicals.forEach((entry, index) => {
-
-        const chemical = {
-            name: entry[0],
-            formula: entry[1],
-            category: category.name
-        };
-
-        const columns = Math.min(
-            chemicals.length,
-            maxBottles
-        );
-
-        const spacing = 6.4 / Math.max(columns, 1);
-
-        const startX =
-            cupboardX - ((columns - 1) * spacing) / 2;
-
-        const bottleX = startX + index * spacing;
-
-        createChemicalBottle(
-            chemical,
-            bottleX,
-            shelfY + 0.12,
-            cupboardZ,
-            category.color
-        );
-    });
-});
-
-// ======================================
-// CLICK / TOUCH CHEMICAL BOTTLES
-// ======================================
-
-renderer.domElement.style.cursor = "pointer";
-
-function selectCupboardChemical(event) {
-
+function selectBottle(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
-    chemicalPointer.x =
-        ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
-    chemicalPointer.y =
-        -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
 
-    chemicalRaycaster.setFromCamera(
-        chemicalPointer,
-        camera
-    );
-
-    const intersections = chemicalRaycaster.intersectObjects(
-        clickableChemicalBottles,
+    const intersections = raycaster.intersectObjects(
+        chemicalBottleGroups,
         true
     );
 
@@ -794,352 +760,465 @@ function selectCupboardChemical(event) {
         return;
     }
 
-    const chemical =
-        intersections[0].object.userData.chemical;
+    let selectedObject = intersections[0].object;
+    let chemical = null;
+
+    while (selectedObject) {
+        if (selectedObject.userData.chemical) {
+            chemical = selectedObject.userData.chemical;
+            break;
+        }
+
+        selectedObject = selectedObject.parent;
+    }
 
     if (!chemical) {
         return;
     }
 
-    // Connect to the chemical information panel
-    if (typeof window.selectChemicalFromCupboard === "function") {
-
+    if (typeof window.selectChemicalFromCupboard === 'function') {
         window.selectChemicalFromCupboard(chemical);
-
     } else {
-
         alert(
-            "Chemical: " + chemical.name +
-            "\nFormula: " + chemical.formula +
-            "\nCategory: " + chemical.category +
-            "\n\nChemical information panel will be connected next."
+            chemical.name +
+            '\nFormula: ' + chemical.formula +
+            '\nCategory: ' + chemical.category
         );
     }
 }
 
-renderer.domElement.addEventListener(
-    "pointerdown",
-    selectCupboardChemical
-);
+renderer.domElement.addEventListener('pointerdown', selectBottle);
 
-console.log("Interactive chemical cupboard created.");
-console.log("Total chemical entries:",
-    chemicalCategories.reduce(
-        (total, category) => total + category.chemicals.length,
-        0
-    )
-);
-
-// ======================================
-// 14. EQUIPMENT MATERIALS
-// ======================================
-
-const equipmentGlass = new THREE.MeshPhysicalMaterial({
-    color: 0xdcecf5,
-    transparent: true,
-    opacity: 0.42,
-    roughness: 0.08,
-    metalness: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false
-});
-
-const equipmentMaterial = new THREE.MeshStandardMaterial({
-    color: 0xc5cbd0,
-    metalness: 0.7,
-    roughness: 0.3
-});
-
-// ======================================
-// 15. EQUIPMENT TRACKING
-// ======================================
-
-let equipmentCounter = 0;
+// ============================================================
+// EQUIPMENT STORAGE
+// ============================================================
 
 const placedEquipment = new Map();
+let equipmentCounter = 0;
 
-// ======================================
-// 16. CREATE LIQUID
-// ======================================
+const equipmentPositions = [
+    [-7, 2.42, 2],
+    [-5, 2.42, 2],
+    [-3, 2.42, 2],
+    [-1, 2.42, -3],
+    [1, 2.42, -3],
+    [3, 2.42, -3],
+    [5, 2.42, 2],
+    [7, 2.42, 2]
+];
 
-function addSolutionLiquid(group, equipmentName, solution) {
+// ============================================================
+// LIQUID MATERIALS
+// ============================================================
 
-    let liquidColor = 0x9dcce5;
-
-    if (solution === 'Methylene Blue') {
-        liquidColor = 0x1769d2;
+function getLiquidColor(solution) {
+    if (!solution) {
+        return 0x9edcf2;
     }
 
-    if (solution === 'Distilled Water') {
-        liquidColor = 0xbde9f5;
+    const name = String(solution).toLowerCase();
+
+    if (name.includes('methylene blue')) {
+        return 0x0756d8;
     }
+
+    if (name.includes('distilled water')) {
+        return 0xc8efff;
+    }
+
+    if (name.includes('copper sulfate')) {
+        return 0x2877d7;
+    }
+
+    if (name.includes('potassium permanganate')) {
+        return 0x8124a8;
+    }
+
+    if (name.includes('iodine')) {
+        return 0x8b5b20;
+    }
+
+    if (name.includes('phenolphthalein')) {
+        return 0xf4a4d4;
+    }
+
+    if (name.includes('methyl orange')) {
+        return 0xf18b27;
+    }
+
+    return 0x9edcf2;
+}
+
+// ============================================================
+// CREATE LIQUID INSIDE EQUIPMENT
+// ============================================================
+
+function createLiquidMesh(equipment, solution) {
+    const color = getLiquidColor(solution);
 
     const liquidMaterial = new THREE.MeshPhysicalMaterial({
-        color: liquidColor,
+        color,
         transparent: true,
-        opacity: 0.85,
-        roughness: 0.15,
+        opacity: 0.78,
+        roughness: 0.2,
         side: THREE.DoubleSide
     });
 
-    let geometry;
-    let yPosition;
+    let liquidGeometry;
 
-    if (equipmentName === 'Beaker') {
-
-        geometry = new THREE.CylinderGeometry(
-            0.31, 0.29, 0.18, 32
+    if (equipment.userData.equipmentType === 'Beaker') {
+        liquidGeometry = new THREE.CylinderGeometry(
+            0.37,
+            0.37,
+            0.38,
+            32
         );
-
-        yPosition = 0.24;
-
-    } else if (equipmentName === 'Test Tube') {
-
-        geometry = new THREE.CylinderGeometry(
-            0.10, 0.10, 0.35, 24
+    } else if (equipment.userData.equipmentType === 'Test Tube') {
+        liquidGeometry = new THREE.CylinderGeometry(
+            0.105,
+            0.105,
+            0.55,
+            24
         );
-
-        yPosition = 0.32;
-
     } else {
-
-        geometry = new THREE.CylinderGeometry(
-            0.23, 0.28, 0.16, 32
+        liquidGeometry = new THREE.SphereGeometry(
+            0.46,
+            32,
+            24,
+            0,
+            Math.PI * 2,
+            0,
+            Math.PI * 0.65
         );
-
-        yPosition = 0.15;
     }
 
     const liquid = new THREE.Mesh(
-        geometry,
+        liquidGeometry,
         liquidMaterial
     );
 
-    liquid.name = 'solution-liquid';
-    liquid.position.y = yPosition;
+    liquid.userData.isLiquid = true;
+    liquid.userData.solution = solution;
 
-    group.add(liquid);
+    if (equipment.userData.equipmentType === 'Beaker') {
+        liquid.position.y = 0.28;
+    } else if (equipment.userData.equipmentType === 'Test Tube') {
+        liquid.position.y = 0.38;
+    } else {
+        liquid.position.y = 0.05;
+    }
+
+    equipment.add(liquid);
+    equipment.userData.liquid = liquid;
+
+    return liquid;
 }
+// ============================================================
+// BEAKER
+// ============================================================
 
-// ======================================
-// 17. CREATE 3D EQUIPMENT
-// ======================================
-
-function add3DEquipment(name, solution = null) {
-
+function createBeaker() {
     const group = new THREE.Group();
 
-    group.userData.equipmentName = name;
+    const wallGeometry = new THREE.CylinderGeometry(
+        0.42,
+        0.42,
+        1.15,
+        32,
+        1,
+        true
+    );
 
-    // ------------------------------
-    // BEAKER
-    // ------------------------------
+    const walls = new THREE.Mesh(wallGeometry, equipmentGlass);
+    walls.position.y = 0.62;
+    group.add(walls);
 
-    if (name === 'Beaker') {
+    const bottom = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.42,
+            0.42,
+            0.06,
+            32
+        ),
+        equipmentGlass
+    );
 
-        const body = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.38, 0.32, 0.85, 32, 1, true
-            ),
-            equipmentGlass
-        );
+    bottom.position.y = 0.045;
+    group.add(bottom);
 
-        body.position.y = 0.48;
-        group.add(body);
+    const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.035, 12, 32),
+        equipmentGlass
+    );
 
-        const bottom = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.32, 0.32, 0.06, 32
-            ),
-            equipmentGlass
-        );
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 1.2;
+    group.add(rim);
 
-        bottom.position.y = 0.06;
-        group.add(bottom);
+    return group;
+}
 
+// ============================================================
+// TEST TUBE
+// ============================================================
+
+function createTestTube() {
+    const group = new THREE.Group();
+
+    const tubeBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.14,
+            0.14,
+            1.15,
+            24,
+            1,
+            true
+        ),
+        equipmentGlass
+    );
+
+    tubeBody.position.y = 0.65;
+    group.add(tubeBody);
+
+    const roundedBottom = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            0.14,
+            24,
+            16
+        ),
+        equipmentGlass
+    );
+
+    roundedBottom.scale.y = 0.7;
+    roundedBottom.position.y = 0.08;
+    group.add(roundedBottom);
+
+    const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.14, 0.018, 10, 24),
+        equipmentGlass
+    );
+
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 1.23;
+    group.add(rim);
+
+    return group;
+}
+
+// ============================================================
+// CONICAL FLASK
+// ============================================================
+
+function createFlask() {
+    const group = new THREE.Group();
+
+    const flaskBody = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            0.55,
+            32,
+            24,
+            0,
+            Math.PI * 2,
+            0,
+            Math.PI
+        ),
+        equipmentGlass
+    );
+
+    flaskBody.scale.set(1, 0.88, 1);
+    flaskBody.position.y = 0.53;
+    group.add(flaskBody);
+
+    const neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.14,
+            0.17,
+            0.55,
+            24,
+            1,
+            true
+        ),
+        equipmentGlass
+    );
+
+    neck.position.y = 1.2;
+    group.add(neck);
+
+    const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.15, 0.025, 12, 24),
+        equipmentGlass
+    );
+
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 1.49;
+    group.add(rim);
+
+    return group;
+}
+
+// ============================================================
+// EQUIPMENT CREATION
+// ============================================================
+
+function createEquipmentObject(name) {
+    const equipmentName = String(name || '').toLowerCase();
+
+    if (equipmentName.includes('beaker')) {
+        return createBeaker();
     }
 
-    // ------------------------------
-    // TEST TUBE
-    // ------------------------------
-
-    else if (name === 'Test Tube') {
-
-        const body = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.14, 0.14, 0.95, 24, 1, true
-            ),
-            equipmentGlass
-        );
-
-        body.position.y = 0.55;
-        group.add(body);
-
-        const bottom = new THREE.Mesh(
-            new THREE.SphereGeometry(
-                0.14, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2
-            ),
-            equipmentGlass
-        );
-
-        bottom.position.y = 0.075;
-        group.add(bottom);
+    if (
+        equipmentName.includes('test tube') ||
+        equipmentName.includes('testtube')
+    ) {
+        return createTestTube();
     }
 
-    // ------------------------------
-    // ERLENMEYER FLASK
-    // ------------------------------
-
-    else if (name === 'Flask') {
-
-        const body = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.12, 0.45, 0.85, 32, 1, true
-            ),
-            equipmentGlass
-        );
-
-        body.position.y = 0.47;
-        group.add(body);
-
-        const neck = new THREE.Mesh(
-            new THREE.CylinderGeometry(
-                0.12, 0.12, 0.45, 24, 1, true
-            ),
-            equipmentGlass
-        );
-
-        neck.position.y = 1.12;
-        group.add(neck);
-
-        const bottom = new THREE.Mesh(
-            new THREE.SphereGeometry(
-                0.40, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2
-            ),
-            equipmentGlass
-        );
-
-        bottom.position.y = 0.06;
-        group.add(bottom);
+    if (
+        equipmentName.includes('flask') ||
+        equipmentName.includes('conical')
+    ) {
+        return createFlask();
     }
 
-    else {
-        console.warn('Unknown equipment:', name);
+    console.warn('Unknown equipment:', name);
+    return null;
+}
+
+// ============================================================
+// ADD EQUIPMENT TO LAB TABLE
+// ============================================================
+
+function add3DEquipment(name, solution = null) {
+    const equipment = createEquipmentObject(name);
+
+    if (!equipment) {
         return null;
     }
 
-    // Equipment position on the central table
-    const id = ++equipmentCounter;
+    equipmentCounter++;
 
-    group.position.set(
-        -1.8 + ((id - 1) % 4) * 1.15,
-        1.33,
-        0
+    const id = 'equipment-' + equipmentCounter;
+
+    const positionIndex =
+        (placedEquipment.size) % equipmentPositions.length;
+
+    const position = equipmentPositions[positionIndex];
+
+    equipment.position.set(
+        position[0],
+        position[1],
+        position[2]
     );
 
-    group.userData.id = id;
-    group.userData.solution = solution;
+    equipment.userData.equipmentId = id;
+    equipment.userData.equipmentType = name;
+    equipment.userData.solution = null;
+
+    scene.add(equipment);
+    placedEquipment.set(id, equipment);
 
     if (solution) {
-        addSolutionLiquid(group, name, solution);
+        update3DEquipmentSolution(id, solution);
     }
-
-    scene.add(group);
-
-    placedEquipment.set(id, group);
 
     return id;
 }
 
-// ======================================
-// 18. UPDATE EQUIPMENT SOLUTION
-// ======================================
+// ============================================================
+// UPDATE EQUIPMENT SOLUTION
+// ============================================================
 
 function update3DEquipmentSolution(id, solution) {
+    const equipment = placedEquipment.get(id);
 
-    const group = placedEquipment.get(id);
-
-    if (!group) {
+    if (!equipment) {
         console.warn('Equipment not found:', id);
-        return;
+        return false;
     }
 
-    // Remove previous liquid
-    const oldLiquid = group.getObjectByName(
-        'solution-liquid'
-    );
+    // Remove previous liquid without disposing shared equipment glass
+    const oldLiquid = equipment.userData.liquid;
 
     if (oldLiquid) {
+        equipment.remove(oldLiquid);
 
-        oldLiquid.geometry.dispose();
-        oldLiquid.material.dispose();
+        if (oldLiquid.geometry) {
+            oldLiquid.geometry.dispose();
+        }
 
-        group.remove(oldLiquid);
+        if (oldLiquid.material) {
+            oldLiquid.material.dispose();
+        }
+
+        equipment.userData.liquid = null;
     }
 
-    // Add new liquid
+    equipment.userData.solution = solution || null;
+
     if (solution) {
-
-        addSolutionLiquid(
-            group,
-            group.userData.equipmentName,
-            solution
-        );
+        createLiquidMesh(equipment, solution);
     }
 
-    group.userData.solution = solution;
+    return true;
 }
 
-// ======================================
-// 19. REMOVE EQUIPMENT
-// ======================================
+// ============================================================
+// REMOVE EQUIPMENT
+// ============================================================
 
 function remove3DEquipment(id) {
+    const equipment = placedEquipment.get(id);
 
-    const group = placedEquipment.get(id);
-
-    if (!group) {
-        return;
+    if (!equipment) {
+        console.warn('Cannot remove equipment:', id);
+        return false;
     }
 
-    group.traverse(object => {
+    equipment.traverse(child => {
+        if (child.geometry) {
+            child.geometry.dispose();
+        }
 
-        if (object.isMesh) {
-
-            object.geometry.dispose();
-
-            if (Array.isArray(object.material)) {
-                object.material.forEach(material => {
-                    material.dispose();
-                });
-            } else if (object.material) {
-                object.material.dispose();
-            }
+        // Only dispose the unique liquid material.
+        // equipmentGlass is shared by all equipment and must remain.
+        if (child.userData.isLiquid && child.material) {
+            child.material.dispose();
         }
     });
 
-    scene.remove(group);
-
+    scene.remove(equipment);
     placedEquipment.delete(id);
+
+    return true;
 }
 
-// ======================================
-// 20. CONNECT WITH SCRIPT.JS
-// ======================================
+// ============================================================
+// CLEAR ALL EQUIPMENT
+// ============================================================
+
+function clearAllEquipment() {
+    const ids = Array.from(placedEquipment.keys());
+
+    ids.forEach(id => {
+        remove3DEquipment(id);
+    });
+}
+
+// ============================================================
+// PUBLIC FUNCTIONS FOR script.js
+// ============================================================
 
 window.add3DEquipment = add3DEquipment;
-
-window.update3DEquipmentSolution =
-    update3DEquipmentSolution;
-
+window.update3DEquipmentSolution = update3DEquipmentSolution;
 window.remove3DEquipment = remove3DEquipment;
+window.clearAll3DEquipment = clearAllEquipment;
 
-// ======================================
-// 21. RESPONSIVE RESIZING
-// ======================================
+// ============================================================
+// WINDOW RESIZE
+// ============================================================
 
-function resizeLaboratory() {
-
+function handleResize() {
     const width = container.clientWidth;
     const height = container.clientHeight;
 
@@ -1148,30 +1227,42 @@ function resizeLaboratory() {
     }
 
     camera.aspect = width / height;
-
     camera.updateProjectionMatrix();
 
     renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 }
 
-window.addEventListener(
-    'resize',
-    resizeLaboratory
-);
+window.addEventListener('resize', handleResize);
 
-// ======================================
-// 22. ANIMATION
-// ======================================
+if (typeof ResizeObserver !== 'undefined') {
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+}
+
+// ============================================================
+// ANIMATION LOOP
+// ============================================================
 
 function animate() {
-
     requestAnimationFrame(animate);
 
     renderer.render(scene, camera);
 }
 
-resizeLaboratory();
 animate();
 
-console.log('Virtual Chemistry Laboratory loaded successfully!');
+// ============================================================
+// INITIALIZATION MESSAGE
+// ============================================================
 
+console.log('Virtual Chemistry Lab loaded successfully.');
+console.log('Chemical categories:', chemicalCategories.length);
+
+const totalChemicals = chemicalCategories.reduce(
+    (total, category) => total + category.chemicals.length,
+    0
+);
+
+console.log('Total chemicals in cupboard:', totalChemicals);
+console.log('Equipment system ready.');
