@@ -23,26 +23,107 @@
             <button onclick="addEquipment('Test Tube')">Test Tube</button>
             <button onclick="addEquipment('Flask')">Flask</button>
 
-            <h2>Solutions</h2>
-
-            <button onclick="selectSolution('Methylene Blue')">
-                Methylene Blue
-            </button>
-
-            <button onclick="selectSolution('Distilled Water')">
-                Distilled Water
-            </button>
+            <h2>Selected Chemical</h2>
+            <p id="selected-chemical-name">
+                No chemical selected
+            </p>
         </section>
 
         <section class="workspace">
+
             <h2>3D Chemistry Laboratory</h2>
 
             <div id="three-lab"></div>
 
+            <section id="chemical-information"
+                     class="chemical-information"
+                     aria-live="polite">
+
+                <h2>Chemical Information</h2>
+
+                <p class="information-hint">
+                    Select a chemical bottle in the 3D cupboard
+                    to view its information.
+                </p>
+
+                <div id="chemical-details" hidden>
+
+                    <h3 id="chemical-name"></h3>
+
+                    <p>
+                        <strong>Formula:</strong>
+                        <span id="chemical-formula"></span>
+                    </p>
+
+                    <p>
+                        <strong>Category:</strong>
+                        <span id="chemical-category"></span>
+                    </p>
+
+                    <p>
+                        <strong>Common name:</strong>
+                        <span id="chemical-common-name"></span>
+                    </p>
+
+                    <p>
+                        <strong>Physical state:</strong>
+                        <span id="chemical-state"></span>
+                    </p>
+
+                    <p>
+                        <strong>Appearance and colour:</strong>
+                        <span id="chemical-appearance"></span>
+                    </p>
+
+                    <p>
+                        <strong>Physical properties:</strong>
+                        <span id="chemical-physical"></span>
+                    </p>
+
+                    <p>
+                        <strong>Chemical properties:</strong>
+                        <span id="chemical-properties"></span>
+                    </p>
+
+                    <p>
+                        <strong>Solubility:</strong>
+                        <span id="chemical-solubility"></span>
+                    </p>
+
+                    <p>
+                        <strong>Laboratory purpose:</strong>
+                        <span id="chemical-purpose"></span>
+                    </p>
+
+                    <p>
+                        <strong>Other applications:</strong>
+                        <span id="chemical-applications"></span>
+                    </p>
+
+                    <p>
+                        <strong>Related experiments:</strong>
+                        <span id="chemical-experiments"></span>
+                    </p>
+
+                    <p>
+                        <strong>Safety information:</strong>
+                        <span id="chemical-safety"></span>
+                    </p>
+
+                    <button id="use-chemical-button"
+                            onclick="useSelectedChemical()">
+                        Select for Experiment Workspace
+                    </button>
+
+                </div>
+            </section>
+
             <h2>Experiment Workspace</h2>
+
             <p>Your laboratory table is ready!</p>
 
             <div id="lab-area"></div>
+
         </section>
 
     </main>
