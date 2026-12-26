@@ -400,6 +400,435 @@ for (let i = 0; i < 6; i++) {
         bottleColors[(i + 2) % bottleColors.length]
     );
 }
+// ======================================
+// 13A. INTERACTIVE CHEMICAL CUPBOARD
+// ======================================
+
+// Each entry represents an educational simulation reagent.
+// The detailed chemical information will be added in script.js.
+
+const chemicalCategories = [
+    {
+        name: "ACIDS",
+        color: 0xd96b5f,
+        chemicals: [
+            ["Hydrochloric Acid", "HCl"],
+            ["Sulfuric Acid", "H2SO4"],
+            ["Nitric Acid", "HNO3"],
+            ["Acetic Acid", "CH3COOH"],
+            ["Citric Acid", "C6H8O7"],
+            ["Phosphoric Acid", "H3PO4"],
+            ["Oxalic Acid", "H2C2O4"],
+            ["Boric Acid", "H3BO3"]
+        ]
+    },
+    {
+        name: "BASES",
+        color: 0x5598d5,
+        chemicals: [
+            ["Sodium Hydroxide", "NaOH"],
+            ["Potassium Hydroxide", "KOH"],
+            ["Calcium Hydroxide", "Ca(OH)2"],
+            ["Ammonia Solution", "NH3(aq)"]
+        ]
+    },
+    {
+        name: "SALTS",
+        color: 0xd5a84b,
+        chemicals: [
+            ["Sodium Chloride", "NaCl"],
+            ["Potassium Chloride", "KCl"],
+            ["Copper Sulfate Pentahydrate", "CuSO4.5H2O"],
+            ["Ferrous Sulfate Heptahydrate", "FeSO4.7H2O"],
+            ["Magnesium Sulfate Heptahydrate", "MgSO4.7H2O"],
+            ["Sodium Carbonate", "Na2CO3"],
+            ["Sodium Bicarbonate", "NaHCO3"],
+            ["Calcium Carbonate", "CaCO3"],
+            ["Potassium Permanganate", "KMnO4"],
+            ["Potassium Nitrate", "KNO3"],
+            ["Ammonium Chloride", "NH4Cl"],
+            ["Potash Alum", "KAl(SO4)2.12H2O"],
+            ["Sodium Thiosulfate Pentahydrate", "Na2S2O3.5H2O"],
+            ["Sodium Acetate", "CH3COONa"]
+        ]
+    },
+    {
+        name: "INDICATORS",
+        color: 0x42a5a0,
+        chemicals: [
+            ["Methylene Blue", "C16H18ClN3S"],
+            ["Phenolphthalein", "C20H14O4"],
+            ["Methyl Orange", "C14H14N3NaO3S"],
+            ["Bromothymol Blue", "C27H28Br2O5S"],
+            ["Litmus", "Mixture"],
+            ["Universal Indicator", "Mixture"],
+            ["Turmeric Indicator", "Curcumin: C21H20O6"],
+            ["Red Cabbage Indicator", "Anthocyanin mixture"]
+        ]
+    },
+    {
+        name: "ORGANIC COMPOUNDS",
+        color: 0x69a66b,
+        chemicals: [
+            ["Glucose", "C6H12O6"],
+            ["Sucrose", "C12H22O11"],
+            ["Starch", "(C6H10O5)n"],
+            ["Urea", "CO(NH2)2"],
+            ["Glycerol", "C3H8O3"],
+            ["Hydrogen Peroxide", "H2O2"]
+        ]
+    },
+    {
+        name: "ANALYTICAL REAGENTS",
+        color: 0x9670bc,
+        chemicals: [
+            ["Silver Nitrate", "AgNO3"],
+            ["Iodine Solution", "I2 + KI"],
+            ["Sodium Phosphate", "Na3PO4"],
+            ["Phosphate Buffer", "Mixture"],
+            ["Acetate Buffer", "Mixture"]
+        ]
+    }
+];
+
+// Store clickable chemical bottles
+const clickableChemicalBottles = [];
+
+// Raycasting for mouse and touch selection
+const chemicalRaycaster = new THREE.Raycaster();
+const chemicalPointer = new THREE.Vector2();
+
+// Create readable text labels
+function createCupboardLabel(text, width = 512, height = 128) {
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
+
+    context.fillStyle = "#263746";
+    context.font = "bold 34px Arial";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+
+    context.fillText(text, width / 2, height / 2, width - 20);
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true
+    });
+
+    return new THREE.Sprite(material);
+}
+
+// Create one cupboard bottle
+function createChemicalBottle(chemical, x, y, z, color) {
+
+    const bottleGroup = new THREE.Group();
+
+    const bottleMaterial = new THREE.MeshStandardMaterial({
+        color: color,
+        roughness: 0.35,
+        metalness: 0.05
+    });
+
+    // Bottle body
+    const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.19, 0.52, 24),
+        bottleMaterial
+    );
+
+    body.position.y = 0.32;
+    bottleGroup.add(body);
+
+    // Bottle neck
+    const neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.10, 0.14, 20),
+        bottleMaterial
+    );
+
+    neck.position.y = 0.65;
+    bottleGroup.add(neck);
+
+    // Bottle cap
+    const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.09, 0.10, 20),
+        metalMaterial
+    );
+
+    cap.position.y = 0.77;
+    bottleGroup.add(cap);
+
+    // Chemical name label
+    const label = createCupboardLabel(
+        chemical.name,
+        512,
+        128
+    );
+
+    label.position.set(0, 0.32, 0.195);
+    label.scale.set(0.34, 0.085, 1);
+
+    bottleGroup.add(label);
+
+    bottleGroup.position.set(x, y, z);
+
+    // Attach chemical information to the bottle
+    bottleGroup.userData.chemical = {
+        name: chemical.name,
+        formula: chemical.formula,
+        category: chemical.category
+    };
+
+    bottleGroup.traverse(object => {
+        if (object.isMesh || object.isSprite) {
+            object.userData.chemical = bottleGroup.userData.chemical;
+        }
+    });
+
+    bottleGroup.traverse(object => {
+        if (object.isMesh) {
+            object.castShadow = true;
+        }
+    });
+
+    scene.add(bottleGroup);
+
+    clickableChemicalBottles.push(bottleGroup);
+}
+
+// ======================================
+// CREATE CUPBOARD STRUCTURE
+// ======================================
+
+// Cupboard is positioned against the back wall,
+// on the right side of the existing laboratory.
+
+const cupboardX = 7.6;
+const cupboardZ = -10.85;
+
+const cupboardWidth = 7.7;
+const cupboardHeight = 7.1;
+
+const cupboardWood = new THREE.MeshStandardMaterial({
+    color: 0x79563d,
+    roughness: 0.65
+});
+
+const cupboardBack = new THREE.MeshStandardMaterial({
+    color: 0xddd8ce,
+    roughness: 0.9
+});
+
+const cupboardShelf = new THREE.MeshStandardMaterial({
+    color: 0x765238,
+    roughness: 0.7
+});
+
+// Back panel
+createBox(
+    cupboardWidth,
+    cupboardHeight,
+    0.18,
+    cupboardBack,
+    cupboardX,
+    cupboardHeight / 2,
+    cupboardZ - 0.42
+);
+
+// Left frame
+createBox(
+    0.18,
+    cupboardHeight,
+    0.85,
+    cupboardWood,
+    cupboardX - cupboardWidth / 2,
+    cupboardHeight / 2,
+    cupboardZ
+);
+
+// Right frame
+createBox(
+    0.18,
+    cupboardHeight,
+    0.85,
+    cupboardWood,
+    cupboardX + cupboardWidth / 2,
+    cupboardHeight / 2,
+    cupboardZ
+);
+
+// Top board
+createBox(
+    cupboardWidth,
+    0.18,
+    0.85,
+    cupboardWood,
+    cupboardX,
+    cupboardHeight,
+    cupboardZ
+);
+
+// Base board
+createBox(
+    cupboardWidth,
+    0.18,
+    0.85,
+    cupboardWood,
+    cupboardX,
+    0.18,
+    cupboardZ
+);
+
+// ======================================
+// CUPBOARD SHELVES AND CHEMICALS
+// ======================================
+
+const shelfLevels = [
+    1.25,
+    2.35,
+    3.45,
+    4.55,
+    5.65,
+    6.75
+];
+
+chemicalCategories.forEach((category, categoryIndex) => {
+
+    const shelfY = shelfLevels[categoryIndex];
+
+    // Shelf board
+    createBox(
+        7.35,
+        0.12,
+        0.85,
+        cupboardShelf,
+        cupboardX,
+        shelfY,
+        cupboardZ
+    );
+
+    // Category label
+    const categoryLabel = createCupboardLabel(
+        category.name
+    );
+
+    categoryLabel.position.set(
+        cupboardX - 2.8,
+        shelfY + 0.72,
+        cupboardZ + 0.44
+    );
+
+    categoryLabel.scale.set(2.2, 0.42, 1);
+
+    scene.add(categoryLabel);
+
+    // Arrange bottles across the shelf
+    const chemicals = category.chemicals;
+
+    const maxBottles = 8;
+
+    chemicals.forEach((entry, index) => {
+
+        const chemical = {
+            name: entry[0],
+            formula: entry[1],
+            category: category.name
+        };
+
+        const columns = Math.min(
+            chemicals.length,
+            maxBottles
+        );
+
+        const spacing = 6.4 / Math.max(columns, 1);
+
+        const startX =
+            cupboardX - ((columns - 1) * spacing) / 2;
+
+        const bottleX = startX + index * spacing;
+
+        createChemicalBottle(
+            chemical,
+            bottleX,
+            shelfY + 0.12,
+            cupboardZ,
+            category.color
+        );
+    });
+});
+
+// ======================================
+// CLICK / TOUCH CHEMICAL BOTTLES
+// ======================================
+
+renderer.domElement.style.cursor = "pointer";
+
+function selectCupboardChemical(event) {
+
+    const rect = renderer.domElement.getBoundingClientRect();
+
+    chemicalPointer.x =
+        ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+    chemicalPointer.y =
+        -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    chemicalRaycaster.setFromCamera(
+        chemicalPointer,
+        camera
+    );
+
+    const intersections = chemicalRaycaster.intersectObjects(
+        clickableChemicalBottles,
+        true
+    );
+
+    if (intersections.length === 0) {
+        return;
+    }
+
+    const chemical =
+        intersections[0].object.userData.chemical;
+
+    if (!chemical) {
+        return;
+    }
+
+    // Connect to the chemical information panel
+    if (typeof window.selectChemicalFromCupboard === "function") {
+
+        window.selectChemicalFromCupboard(chemical);
+
+    } else {
+
+        alert(
+            "Chemical: " + chemical.name +
+            "\nFormula: " + chemical.formula +
+            "\nCategory: " + chemical.category +
+            "\n\nChemical information panel will be connected next."
+        );
+    }
+}
+
+renderer.domElement.addEventListener(
+    "pointerdown",
+    selectCupboardChemical
+);
+
+console.log("Interactive chemical cupboard created.");
+console.log("Total chemical entries:",
+    chemicalCategories.reduce(
+        (total, category) => total + category.chemicals.length,
+        0
+    )
+);
 
 // ======================================
 // 14. EQUIPMENT MATERIALS
